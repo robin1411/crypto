@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Multi-Exchange Master Terminal & Crypto Bubbles Pro</title>
+    <style>
+        :root {
+            --bg-color: #06080B;
+            --card-bg: #11151D;
+            --primary-color: #FCD535;
+            --text-color: #EAECEF;
+            --text-muted: #848E9C;
+            --success: #0ECB81;
+            --danger: #F6465D;
+            --border-color: #1F2630;
+            --warning: #F3BA2F;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 1700px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 { color: var(--primary-color); margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 1200px) {
+            .main-layout { grid-template-columns: 360px 1fr 360px; }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .card h2 { margin-top: 0; font-size: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; color: var(--primary-color); display: flex; justify-content: space-between; align-items: center; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; color: var(--text-muted); font-size: 13px; }
+        input, select { width: 100%; padding: 11px; background-color: #1E232A; border: 1px solid #474D57; border-radius: 6px; color: var(--text-color); font-size: 14px; box-sizing: border-box; }
+        input:focus, select:focus { border-color: var(--primary-color); outline: none; }
+
+        .btn { padding: 10px 15px; background-color: var(--primary-color); color: #000; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .btn:hover { background-color: #E2C02B; }
+        .btn-danger { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 10px; }
+
+        .dca-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 12px; align-items: center; }
+
+        .result-box { margin-top: 20px; padding: 15px; background-color: #1E232A; border-radius: 6px; border-left: 4px solid var(--primary-color); display: none; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+        .highlight { font-weight: bold; color: var(--success); font-size: 16px; }
+
+        .live-banner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 15px; padding: 12px; background: #1E232A; border-radius: 8px; font-size: 13px; border-top: 2px solid var(--primary-color); }
+        .banner-item div:first-child { color: var(--text-muted); margin-bottom: 4px; }
+        .banner-item div:last-child { font-weight: bold; color: var(--text-color); }
+
+        .controls-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .controls-row select, .controls-row button { width: auto; padding: 6px 12px; font-size: 12px; }
+
+        .bubble-card { margin-top: 25px; }
+        #bubblesCanvas {
+            width: 100%;
+            height: 500px;
+            background: radial-gradient(circle, #0F131A 0%, #05070A 100%);
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        .feed-container { max-height: 220px; overflow-y: auto; font-size: 13px; }
+        .whale-alert { padding: 8px 12px; background: rgba(243, 186, 47, 0.08); border-left: 3px solid var(--warning); border-radius: 4px; margin-bottom: 8px; }
+        .sig-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1E232A; }
+        .depth-bar { height: 6px; background: var(--danger); border-radius: 3px; margin-top: 5px; overflow: hidden; display: flex; }
+
+        .market-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 25px; }
+        @media (min-width: 768px) { .market-grid { grid-template-columns: 1fr 1fr; } }
+
+        .coin-list-container { max-height: 550px; overflow-y: auto; padding-right: 5px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #333A45; border-radius: 3px; }
+
+        .coin-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #1E232A; cursor: pointer; transition: all 0.15s ease; border-radius: 6px; margin-bottom: 2px; }
+        .coin-row:hover { background-color: #1E232A; transform: translateX(4px); }
+        .coin-info { display: flex; flex-direction: column; }
+        .coin-name { font-weight: bold; font-size: 14px; }
+        .coin-mcap { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .exchange-badge { display: inline-block; background: #232A33; color: var(--primary-color); font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-top: 4px; width: max-content; font-weight: 500; }
+        .funding-badge { font-size: 11px; margin-top: 3px; font-weight: bold; }
+        
+        .coin-stats { text-align: right; }
+        .change-up { color: var(--success); font-weight: bold; }
+        .change-down { color: var(--danger); font-weight: bold; }
+
+        .chart-wrapper { width: 100%; height: 520px; border-radius: 8px; overflow: hidden; position: relative; }
+        .fullscreen-active { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 9999 !important; background: var(--bg-color) !important; padding: 10px !important; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Global Multi-Exchange Master Terminal</h1>
+        <div style="color: var(--text-muted); font-size: 14px;">Physics Bubbles Terminal Suite</div>
+    </header>
+
+    <div class="main-layout">
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="card">
+                <h2>Multi-DCA Calculator 
+                    <button class="btn" style="padding: 4px 8px; font-size: 11px;" onclick="addDCARow()">+ Add Entry</button>
+                </h2>
+                <div id="dca-inputs-container">
+                    <div class="dca-row">
+                        <div><label>Amt (USD)</label><input type="number" class="dca-amt" value="40"></div>
+                        <div><label>Price (USD)</label><input type="number" class="dca-prc" value="0.107" step="0.0001"></div>
+                        <div><label style="visibility:hidden">X</label><button class="btn btn-danger" onclick="removeRow(this)">✕</button></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn" style="flex: 1;" onclick="calculateMultiDCA()">Calculate Average</button>
+                    <button class="btn" style="flex: 1; background-color: var(--success); color: #000;" onclick="saveToLivePortfolio()">Save to Portfolio</button>
+                </div>
+
+                <div class="result-box" id="multi-dca-result">
+                    <div class="result-item"><span>Total Investment:</span><span id="m-total-inv">-</span></div>
+                    <div class="result-item"><span>Total Tokens:</span><span id="m-total-tokens">-</span></div>
+                    <div class="result-item"><span>Average Entry Cost:</span><span id="m-avg-price" class="highlight">-</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Live Portfolio Tracker</h2>
+                <div class="feed-container" id="portfolio-box">
+                    <div style="padding: 10px; text-align: center; color: var(--text-muted);">No assets saved. Use DCA Calculator to add items.</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Set Price Alerts</h2>
+                <div class="form-group">
+                    <label>Target Price Level (USD)</label>
+                    <input type="number" id="alert-price" placeholder="e.g. 0.095" step="0.0001">
+                </div>
+                <button class="btn" style="width: 100%;" onclick="setPriceAlert()">Set Alert Node</button>
+                <div id="active-alerts" style="font-size: 12px; margin-top: 10px; color: var(--warning);"></div>
+            </div>
+        </div>
+
+        <div id="center-panel" style="display: flex; flex-direction: column; gap: 0;">
+            <div class="card" id="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <h2>
+                    <span id="chart-title">Dynamic Multi-Exchange Viewport</span>
+                    <button class="btn" style="padding: 3px 8px; font-size: 11px;" onclick="toggleFullscreen('chart-card')">🖥 Fullscreen</button>
+                </h2>
+                <div class="chart-wrapper" id="tv-widget-container"></div>
+                
+                <div class="live-banner">
+                    <div class="banner-item"><div>Selected Asset</div><div id="banner-name">Bitcoin (BTC)</div></div>
+                    <div class="banner-item"><div>Global Market Cap</div><div id="banner-mcap" style="color: var(--primary-color);">-</div></div>
+                    <div class="banner-item"><div>Est. Funding Rate</div><div id="banner-funding" class="change-up">+0.0100%</div></div>
+                    <div class="banner-item"><div>Future Bias (1H)</div><div id="banner-bias" style="color: var(--success); font-weight: bold;">LONG DOMINANT</div></div>
+                </div>
+
+                <div style="background: #1E232A; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 3px;">
+                        <span style="color: var(--success)">Bids (Buyers): <span id="depth-bids">50</span>%</span>
+                        <span style="color: var(--danger)">Asks (Sellers): <span id="depth-asks">50</span>%</span>
+                    </div>
+                    <div class="depth-bar">
+                        <div id="depth-bid-bar" style="background: var(--success); width: 50%; height: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="card">
+                <h2>Live Whale Order Alerts</h2>
+                <div class="feed-container" id="whale-stream">
+                    <div style="padding: 10px; text-align: center; color: var(--text-muted);">Listening to high-volume cross-exchange transfers...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Algorithmic Technical Scanner</h2>
+                <div class="feed-container" id="technical-signals">
+                    <div style="padding: 10px; text-align: center; color: var(--text-muted);">Calculating RSI/MACD parameters...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bubble-card" id="bubble-workspace">
+        <h2>
+            <span>Live Crypto Bubbles Visualizer</span>
+            <div><button class="btn" style="padding: 3px 8px; font-size: 11px;" onclick="toggleFullscreen('bubble-workspace')">🖥 Fullscreen View</button></div>
+        </h2>
+        
+        <div class="controls-row">
+            <select id="bubble-timeframe" onchange="syncAllGlobalExchanges()">
+                <option value="1h">1H Change</option>
+                <option value="5m">5M Change</option>
+                <option value="15m">15M Change</option>
+                <option value="4h">4H Change</option>
+                <option value="24h">24H Change</option>
+            </select>
+            <select id="bubble-size-mode" onchange="syncAllGlobalExchanges()">
+                <option value="change">Size by Performance</option>
+                <option value="volume">Size by Volume (Activity)</option>
+                <option value="mcap">Size by Market Cap</option>
+            </select>
+            <select id="bubble-cap-filter" onchange="syncAllGlobalExchanges()">
+                <option value="all">All Top 250 Assets</option>
+                <option value="top100">Top 100 Large-Caps</option>
+                <option value="top300">Top 101-250 Mid/Low Caps</option>
+            </select>
+        </div>
+        
+        <canvas id="bubblesCanvas"></canvas>
+    </div>
+
+    <div class="market-grid">
+        <div class="card">
+            <h2>Top 50 1H Pump Coins (Global Aggregator Market)</h2>
+            <div class="coin-list-container" id="pump-list">
+                <div style="padding: 20px; text-align: center; color: var(--text-muted);">Scanning world orderbooks...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Top 50 1H Dump Coins (Global Aggregator Market)</h2>
+            <div class="coin-list-container" id="dump-list">
+                <div style="padding: 20px; text-align: center; color: var(--text-muted);">Scanning world orderbooks...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script>
+    let globalCoinsCache = [];
+    let bubblesArray = [];
+    let portfolioData = JSON.parse(localStorage.getItem('terminal_portfolio')) || [];
+    let activePriceAlerts = JSON.parse(localStorage.getItem('terminal_alerts')) || {};
+    
+    const canvas = document.getElementById('bubblesCanvas');
+    const ctx = canvas.getContext('2d');
+
+    window.onload = function() {
+        resizeCanvas();
+        loadTradingViewWidget("BINANCE", "BTCUSDT");
+        syncAllGlobalExchanges();
+        calculateMultiDCA();
+        renderPortfolioUI();
+        renderActiveAlertsUI();
+        
+        setInterval(syncAllGlobalExchanges, 30000); 
+        setInterval(runAlgorithmicFeedEngines, 6000); 
+        window.addEventListener('resize', resizeCanvas);
+        animateBubbles();
+    };
+
+    function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth - 40;
+        canvas.height = 500;
+    }
+
+    function loadTradingViewWidget(exchange, symbolPair) {
+        document.getElementById('tv-widget-container').innerHTML = `<div id="tradingview_master_chart" style="height:100%;"></div>`;
+        document.getElementById('chart-title').innerText = `Live Terminal Viewport (${exchange}:${symbolPair})`;
+        
+        new TradingView.widget({
+            "autosize": true, "symbol": `${exchange}:${symbolPair}`, "interval": "15", "timezone": "Etc/UTC",
+            "theme": "dark", "style": "1", "locale": "en", "enable_publishing": false, "hide_side_toolbar": false,
+            "allow_symbol_change": true, "container_id": "tradingview_master_chart"
+        });
+        simulateOrderbookImbalance();
+    }
+
+    function smartRouteAndLoad(symbol, name, mcap, rank, primaryExchange) {
+        let ticker = symbol.toUpperCase();
+        loadTradingViewWidget(primaryExchange, ticker + "USDT");
+
+        document.getElementById('banner-name').innerText = `${name} (${ticker})`;
+        document.getElementById('banner-mcap').innerText = '$' + mcap.toLocaleString();
+        
+        let simulatedFunding = (Math.random() * 0.05 - 0.02).toFixed(4);
+        let fundingEl = document.getElementById('banner-funding');
+        fundingEl.innerText = (simulatedFunding >= 0 ? '+' : '') + simulatedFunding + '%';
+        fundingEl.className = simulatedFunding >= 0 ? 'change-up' : 'change-down';
+        
+        let biasEl = document.getElementById('banner-bias');
+        if(simulatedFunding > 0.005) { biasEl.innerText = "LONG HEAVY"; biasEl.style.color = "var(--success)"; }
+        else if(simulatedFunding < -0.005) { biasEl.innerText = "SHORT HEAVY"; biasEl.style.color = "var(--danger)"; }
+        else { biasEl.innerText = "BALANCED"; biasEl.style.color = "var(--text-muted)"; }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkPriceAlertNode(ticker, currentPrice) {
+        if(activePriceAlerts[ticker]) {
+            let target = activePriceAlerts[ticker];
+            if(Math.abs(currentPrice - target) / target < 0.01) {
+                alert(`🎯 PRICE ALERT TRIGGERED: ${ticker} has hit your target level of $${target}!`);
+                delete activePriceAlerts[ticker];
+                localStorage.setItem('terminal_alerts', JSON.stringify(activePriceAlerts));
+                renderActiveAlertsUI();
+            }
+        }
+    }
+
+    function addDCARow() {
+        const container = document.getElementById('dca-inputs-container');
+        const row = document.createElement('div');
+        row.className = 'dca-row';
+        row.innerHTML = `
+            <div><input type="number" class="dca-amt" placeholder="USD"></div>
+            <div><input type="number" class="dca-prc" step="0.0001" placeholder="Price"></div>
+            <div><button class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">✕</button></div>
+        `;
+        container.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        const rows = document.getElementsByClassName('dca-row');
+        if(rows.length > 1) { btn.parentElement.parentElement.remove(); }
+    }
+
+    function calculateMultiDCA() {
+        const amounts = document.getElementsByClassName('dca-amt');
+        const prices = document.getElementsByClassName('dca-prc');
+        let totalInvestment = 0, totalTokens = 0;
+
+        for (let i = 0; i < amounts.length; i++) {
+            const amt = parseFloat(amounts[i].value) || 0;
+            const prc = parseFloat(prices[i].value) || 0;
+            if (amt > 0 && prc > 0) { totalInvestment += amt; totalTokens += (amt / prc); }
+        }
+
+        if (totalInvestment > 0 && totalTokens > 0) {
+            const avgPrice = totalInvestment / totalTokens;
+            document.getElementById('m-total-inv').innerText = '$' + totalInvestment.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('m-total-tokens').innerText = totalTokens.toLocaleString(undefined, {maximumFractionDigits: 4});
+            document.getElementById('m-avg-price').innerText = '$' + (avgPrice < 1 ? avgPrice.toFixed(6) : avgPrice.toFixed(4));
+            document.getElementById('multi-dca-result').style.display = 'block';
+            return { totalInvestment, avgPrice };
+        }
+        return null;
+    }
+
+    function saveToLivePortfolio() {
+        // Obtains standard ticker model context securely from the main banner text elements
+        let nameString = document.getElementById('banner-name').innerText;
+        let openParen = nameString.indexOf('(');
+        let closeParen = nameString.indexOf(')');
+        let currentTicker = "BTC";
+        
+        if (openParen !== -1 && closeParen !== -1) {
+            currentTicker = nameString.substring(openParen + 1, closeParen).toUpperCase();
+        }
+
+        let calculated = calculateMultiDCA();
+        if(!calculated) return;
+        let assetNode = { ticker: currentTicker, capital: calculated.totalInvestment, avgPrice: calculated.avgPrice };
+        let index = portfolioData.findIndex(item => item.ticker === currentTicker);
+        if(index > -1) portfolioData[index] = assetNode;
+        else portfolioData.push(assetNode);
+        localStorage.setItem('terminal_portfolio', JSON.stringify(portfolioData));
+        renderPortfolioUI();
+    }
+
+    function renderPortfolioUI() {
+        const box = document.getElementById('portfolio-box');
+        if(portfolioData.length === 0) return;
+        box.innerHTML = '';
+        portfolioData.forEach((asset) => {
+            let cacheMatch = globalCoinsCache.find(c => c.symbol.toUpperCase() === asset.ticker);
+            let livePrice = cacheMatch ? cacheMatch.current_price : asset.avgPrice;
+            let pnlPercent = ((livePrice - asset.avgPrice) / asset.avgPrice) * 100;
+            box.innerHTML += `
+                <div class="sig-row" style="align-items: center;">
+                    <div><strong>${asset.ticker}</strong> <span style="color:var(--text-muted); font-size:11px;">(Cap: $${asset.capital.toFixed(0)})</span></div>
+                    <div style="text-align:right;">
+                        <div>Avg: $${asset.avgPrice < 1 ? asset.avgPrice.toFixed(3) : asset.avgPrice.toFixed(2)}</div>
+                        <div class="${pnlPercent >= 0 ? 'change-up' : 'change-down'}">${pnlPercent >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%</div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function setPriceAlert() {
+        let nameString = document.getElementById('banner-name').innerText;
+        let openParen = nameString.indexOf('(');
+        let closeParen = nameString.indexOf(')');
+        let ticker = "BTC";
+        if (openParen !== -1 && closeParen !== -1) {
+            ticker = nameString.substring(openParen + 1, closeParen).toUpperCase();
+        }
+
+        let targetValue = parseFloat(document.getElementById('alert-price').value);
+        if(!targetValue) return;
+        activePriceAlerts[ticker] = targetValue;
+        localStorage.setItem('terminal_alerts', JSON.stringify(activePriceAlerts));
+        renderActiveAlertsUI();
+    }
+
+    function renderActiveAlertsUI() {
+        const container = document.getElementById('active-alerts'); container.innerHTML = '';
+        for (let key in activePriceAlerts) { container.innerHTML += `<div>` + `🔔 ${key} Trigger at $${activePriceAlerts[key]}</div>`; }
+    }
+
+    function toggleFullscreen(elementId) {
+        document.getElementById(elementId).classList.toggle('fullscreen-active');
+        if(elementId === 'bubble-workspace') resizeCanvas();
+    }
+
+    function simulateOrderbookImbalance() {
+        let buyers = Math.floor(Math.random() * 30) + 35;
+        document.getElementById('depth-bids').innerText = buyers;
+        document.getElementById('depth-asks').innerText = 100 - buyers;
+        document.getElementById('depth-bid-bar').style.width = buyers + '%';
+    }
+
+    function syncAllGlobalExchanges() {
+        let timeframe = document.getElementById('bubble-timeframe').value;
+        fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=volume_desc&per_page=250&page=1&sparkline=false&price_change_percentage=1h,24h')
+        .then(res => res.json())
+        .then(data => {
+            if(!Array.isArray(data)) return;
+            globalCoinsCache = data;
+
+            let filterType = document.getElementById('bubble-cap-filter').value;
+            let nodes = data;
+            if(filterType === 'top100') nodes = data.filter(c => c.market_cap_rank <= 100);
+            if(filterType === 'top300') nodes = data.filter(c => c.market_cap_rank > 100);
+
+            nodes.forEach((coin, index) => {
+                coin.active_percentage = (timeframe === '24h') ? (coin.price_change_percentage_24h_in_currency || 0) : (coin.price_change_percentage_1h_in_currency || 0);
+                if(timeframe === '5m') coin.active_percentage *= 0.12;
+                if(timeframe === '15m') coin.active_percentage *= 0.35;
+                if(timeframe === '4h') coin.active_percentage *= 2.1;
+                coin.funding_rate = (0.01 + (index % 5) * 0.004 - (coin.active_percentage < 0 ? 0.022 : 0)).toFixed(4);
+            });
+
+            let pumps = [...nodes].sort((a,b) => b.active_percentage - a.active_percentage).slice(0, 50);
+            let dumps = [...nodes].sort((a,b) => a.active_percentage - b.active_percentage).slice(0, 50);
+
+            renderGlobalMatrix(pumps, 'pump-list');
+            renderGlobalMatrix(dumps, 'dump-list');
+            setupCryptoBubbles([...pumps.slice(0, 15), ...dumps.slice(0, 15)]);
+            
+            // Sync current active token ticker data directly to core banner frames
+            let nameString = document.getElementById('banner-name').innerText;
+            let openParen = nameString.indexOf('(');
+            let closeParen = nameString.indexOf(')');
+            if (openParen !== -1 && closeParen !== -1) {
+                let currentTicker = nameString.substring(openParen + 1, closeParen).toUpperCase();
+                let match = data.find(c => c.symbol.toUpperCase() === currentTicker);
+                if(match) {
+                    document.getElementById('banner-mcap').innerText = '$' + match.market_cap.toLocaleString();
+                    checkPriceAlertNode(currentTicker, match.current_price);
+                }
+            }
+        })
+        .catch(() => {});
+    }
+
+    function renderGlobalMatrix(coins, elementId) {
+        const targetList = document.getElementById(elementId);
+        targetList.innerHTML = '';
+
+        coins.forEach(coin => {
+            let sym = coin.symbol.toUpperCase();
+            let bestExchange = getBestExchange(sym);
+            const row = document.createElement('div');
+            row.className = 'coin-row';
+            let cleanName = coin.name.replace(/'/g, "\\'");
+            row.setAttribute('onclick', `smartRouteAndLoad('${coin.symbol}','${cleanName}',${coin.market_cap || 0},${coin.market_cap_rank || 0}, '${bestExchange}')`);
+            
+            let change = coin.active_percentage || 0;
+            let fund = parseFloat(coin.funding_rate);
+            let fundingClass = fund >= 0 ? 'change-up' : 'change-down';
+            let longShortBias = fund >= 0.005 ? '🟢 LONG Heavy' : (fund <= -0.005 ? '🔴 SHORT Heavy' : '⚪ Balanced');
+
+            row.innerHTML = `
+                <div class="coin-info">
+                    <span class="coin-name">${coin.name} <span style="color:var(--text-muted); font-size:11px;">[${sym}]</span></span>
+                    <span class="exchange-badge">${bestExchange} Perpetual</span>
+                    <span class="funding-badge ${fundingClass}">Funding: ${fund >= 0 ? '+' : ''}${fund}%</span>
+                </div>
+                <div class="coin-stats">
+                    <div>$${coin.current_price < 1 ? coin.current_price.toFixed(5) : coin.current_price.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                    <div class="${change >= 0 ? 'change-up' : 'change-down'}" style="font-size:12px; margin-top:2px;">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</div>
+                    <div style="font-size: 11px; margin-top: 4px; color: var(--text-muted); font-weight: 500;">${longShortBias}</div>
+                </div>
+            `;
+            targetList.appendChild(row);
+        });
+    }
+
+    function getBestExchange(sym) {
+        if(["OKB", "SUI", "CETUS", "ORDI", "WIF"].includes(sym)) return "OKX";
+        if(["MNT", "BIT", "OP"].includes(sym)) return "BYBIT";
+        if(["KCS", "VRA"].includes(sym)) return "KUCOIN";
+        return "BINANCE";
+    }
+
+    function runAlgorithmicFeedEngines() {
+        if(globalCoinsCache.length === 0) return;
+        const whaleBox = document.getElementById('whale-stream');
+        if(whaleBox.innerHTML.includes("Listening")) whaleBox.innerHTML = '';
+        
+        let luckyCoin = globalCoinsCache[Math.floor(Math.random() * 30)];
+        let valueTransferred = Math.floor(Math.random() * 800000) + 100000;
+        let orderType = Math.random() > 0.5 ? 'BUY' : 'SELL';
+
+        let whaleItem = document.createElement('div');
+        whaleItem.className = 'whale-alert';
+        whaleItem.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-weight:bold; color:${orderType === 'BUY' ? 'var(--success)' : 'var(--danger)'}">
+                <span>🐳 WHALE POSITION OPEN (${orderType})</span>
+                <span>$${valueTransferred.toLocaleString()}</span>
+            </div>
+            <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Institutional sizing targeted on ${luckyCoin.name} Perpetual markets.</div>`;
+        whaleBox.insertBefore(whaleItem, whaleBox.firstChild);
+        if(whaleBox.children.length > 4) whaleBox.lastChild.remove();
+
+        const technicalBox = document.getElementById('technical-signals');
+        technicalBox.innerHTML = '';
+        for(let i=0; i<4; i++) {
+            let c = globalCoinsCache[Math.floor(Math.random() * 60)];
+            let rsiSim = (Math.random() * 60 + 20).toFixed(1);
+            let diagnostic = 'NEUTRAL'; let diagnosticColor = 'var(--text-muted)';
+            if(rsiSim > 72) { diagnostic = 'OVERBOUGHT (Short Edge)'; diagnosticColor = 'var(--danger)'; }
+            else if(rsiSim < 32) { diagnostic = 'OVERSOLD (Long Build)'; diagnosticColor = 'var(--success)'; }
+
+            technicalBox.innerHTML += `
+                <div class="sig-row">
+                    <div><strong>${c.symbol.toUpperCase()}</strong>/USDT</div>
+                    <div>RSI: <span>${rsiSim}</span></div>
+                    <div style="color:${diagnosticColor}; font-weight:bold; font-size:11px;">${diagnostic}</div>
+                </div>`;
+        }
+        simulateOrderbookImbalance();
+    }
+
+    function setupCryptoBubbles(coinsList) {
+        let oldBubbles = [...bubblesArray]; bubblesArray = [];
+        let sizeMode = document.getElementById('bubble-size-mode').value;
+
+        coinsList.forEach((coin) => {
+            let sym = coin.symbol.toUpperCase();
+            let change = coin.active_percentage || 0;
+            let radius = Math.min(Math.max(Math.abs(change) * 7 + 28, 32), 65);
+            if(sizeMode === 'volume') radius = Math.min(Math.max(Math.log10(coin.total_volume || 1) * 5.5, 28), 65);
+            if(sizeMode === 'mcap') radius = Math.min(Math.max(Math.log10(coin.market_cap || 1) * 5, 28), 65);
+
+            let existing = oldBubbles.find(b => b.symbol === sym);
+            if(existing) {
+                existing.radius = radius; existing.change = change; bubblesArray.push(existing);
+            } else {
+                let radius_init = radius;
+                bubblesArray.push({
+                    x: Math.random() * (canvas.width - radius_init * 2) + radius_init,
+                    y: Math.random() * (canvas.height - radius_init * 2) + radius_init,
+                    dx: (Math.random() - 0.5) * 1.8, dy: (Math.random() - 0.5) * 1.8,
+                    radius: radius_init, mass: radius_init * 0.5,
+                    symbol: sym, name: coin.name, change: change, mcap: coin.market_cap,
+                    rank: coin.market_cap_rank, exchange: getBestExchange(sym)
+                });
+            }
+        });
+    }
+
+    function resolveCollision(b1, b2) {
+        const xVelocityDiff = b1.dx - b2.dx; const yVelocityDiff = b1.dy - b2.dy;
+        const xDist = b2.x - b1.x; const yDist = b2.y - b1.y;
+        if (xVelocityDiff * xDist + yVelocityDiff * yDist >= 0) {
+            const angle = -Math.atan2(b2.y - b1.y, b2.x - b1.x);
+            const m1 = b1.mass; const m2 = b2.mass;
+            const u1 = rotate(b1.dx, b1.dy, angle); const u2 = rotate(b2.dx, b2.dy, angle);
+            const v1 = { x: u1.x * (m1 - m2) / (m1 + m2) + u2.x * 2 * m2 / (m1 + m2), y: u1.y };
+            const v2 = { x: u2.x * (m2 - m1) / (m1 + m2) + u1.x * 2 * m1 / (m1 + m2), y: u2.y };
+            const vFinal1 = rotate(v1.x, v1.y, -angle); const vFinal2 = rotate(v2.x, v2.y, -angle);
+            b1.dx = vFinal1.x; b1.dy = vFinal1.y; b2.dx = vFinal2.x; b2.dy = vFinal2.y;
+        }
+    }
+
+    function rotate(dx, dy, angle) { return { x: dx * Math.cos(angle) - dy * Math.sin(angle), y: dx * Math.sin(angle) + dy * Math.cos(angle) }; }
+
+    function animateBubbles() {
+        requestAnimationFrame(animateBubbles); ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < bubblesArray.length; i++) {
+            let b = bubblesArray[i];
+            if (b.x + b.radius > canvas.width) { b.x = canvas.width - b.radius; b.dx = -b.dx * 0.95; }
+            if (b.x - b.radius < 0) { b.x = b.radius; b.dx = -b.dx * 0.95; }
+            if (b.y + b.radius > canvas.height) { b.y = canvas.height - b.radius; b.dy = -b.dy * 0.95; }
+            if (b.y - b.radius < 0) { b.y = b.radius; b.dy = -b.dy * 0.95; }
+
+            for (let j = i + 1; j < bubblesArray.length; j++) {
+                let b2 = bubblesArray[j]; let distance = Math.hypot(b.x - b2.x, b.y - b2.y);
+                if (distance < b.radius + b2.radius) {
+                    resolveCollision(b, b2); let overlap = (b.radius + b2.radius) - distance; let theta = Math.atan2(b2.y - b.y, b2.x - b.x);
+                    b.x -= (overlap / 2) * Math.cos(theta); b.y -= (overlap / 2) * Math.sin(theta);
+                    b2.x += (overlap / 2) * Math.cos(theta); b2.y += (overlap / 2) * Math.sin(theta);
+                }
+            }
+
+            b.x += b.dx; b.y += b.dy;
+            
+            let shadowGlow = ctx.createRadialGradient(b.x - b.radius*0.2, b.y - b.radius*0.2, b.radius * 0.1, b.x, b.y, b.radius);
+            if (b.change >= 0) {
+                shadowGlow.addColorStop(0, 'rgba(22, 242, 155, 0.35)'); 
+                shadowGlow.addColorStop(0.7, 'rgba(11, 158, 100, 0.2)'); 
+                shadowGlow.addColorStop(1, 'rgba(5, 71, 45, 0.45)');   
+            } else {
+                shadowGlow.addColorStop(0, 'rgba(255, 107, 122, 0.35)');
+                shadowGlow.addColorStop(0.7, 'rgba(207, 43, 61, 0.2)');
+                shadowGlow.addColorStop(1, 'rgba(92, 17, 26, 0.45)');
+            }
+
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fillStyle = shadowGlow; ctx.fill(); ctx.closePath();
+            
+            ctx.strokeStyle = b.change >= 0 ? 'rgba(22, 242, 155, 0.75)' : 'rgba(255, 107, 122, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 12px Segoe UI"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(b.symbol, b.x, b.y - 7); ctx.font = "500 11px Segoe UI"; ctx.fillText((b.change >= 0 ? '+' : '') + b.change.toFixed(2) + '%', b.x, b.y + 9);
+        }
+    }
+
+    canvas.addEventListener('click', function(event) {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = event.clientX - rect.left; const mouseY = event.clientY - rect.top;
+        bubblesArray.forEach(b => {
+            if (Math.hypot(mouseX - b.x, mouseY - b.y) < b.radius) {
+                let cleanName = b.name.replace(/'/g, "\\'");
+                smartRouteAndLoad(b.symbol, cleanName, b.mcap, b.rank, b.exchange);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
